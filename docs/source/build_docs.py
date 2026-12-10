@@ -120,6 +120,9 @@ PARAM_DEF = {
     "purpose": {"schema": {"type": "string", "enum": ["income_for_product", "expense_for_product", "purchase_for_supplier", "tax", "category", "any"]},
                 "description": "Picker purpose; required without accounting.view (R-26)"},
     "status": {"schema": {"type": "string", "maxLength": 30}, "description": "Status filter (values as in the resource's status enum)"},
+    "copies": {"schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 1}, "description": "Number of labels (1-200)"},
+    "layout": {"schema": {"type": "string", "enum": ["roll", "a4"], "default": "roll"}, "description": "roll: one 50 x 25 mm label per page (label printer); a4: 3 x 8 labels per A4 sheet"},
+    "show_price": {"schema": {"type": "boolean", "default": True}, "description": "Print the selling price on the label"},
     "country_code": {"schema": {"type": "string", "pattern": "^[A-Za-z]{2}$"}, "description": "ISO 3166-1 alpha-2 country, e.g. CN (international suppliers)"},
 }
 STATUS_TEXT = {200: "OK", 201: "Created", 202: "Accepted (queued or awaiting approval)", 204: "No content", 400: "Malformed request", 401: "Not authenticated",

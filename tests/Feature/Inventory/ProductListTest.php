@@ -108,7 +108,7 @@ class ProductListTest extends TestCase
         $this->assertSame(['Old palm oil'], $this->names('?active=false'));
         $this->assertCount(5, $this->names('?active=all'));
         $this->assertSame(['Soybean oil 5L'], $this->names('?q=89411005'), 'barcode');
-        $this->assertSame(['Mustard oil 1L'], $this->names('?q=OIL-0002'), 'code');
+        $this->assertSame(['Mustard oil 1L'], $this->names('?q=OIL-00002'), 'code');
         $this->assertSame(['Mustard oil 1L', 'Soybean oil 5L'], $this->names('?q=oil'));
 
         // A warehouse narrows to the products stocked or set up there, with that warehouse's figures.
@@ -150,7 +150,7 @@ class ProductListTest extends TestCase
         $this->assertNotContains('Miniket rice 50kg', $this->names('?active=all'));
         // Its code is never reused.
         $this->req('POST', '/api/v1/products', ['item_type' => 'product', 'name' => 'Chinigura rice', 'unit_id' => $this->unit('kg'), 'selling_price' => '150.00',
-            'income_ledger_id' => $this->ledger('4101'), 'category_id' => $this->ids['rice']])->assertJsonPath('data.code', 'RIC-0002');
+            'income_ledger_id' => $this->ledger('4101'), 'category_id' => $this->ids['rice']])->assertJsonPath('data.code', 'RIC-00002');
 
         DB::table('stock_movements')->insert(['company_id' => $this->company->id, 'product_id' => $this->ids['soy5'], 'warehouse_id' => $this->ids['tej'],
             'moved_on' => now()->toDateString(), 'movement_type' => 'purchase_in', 'quantity_in' => '100.000', 'unit_cost' => '845.0000', 'value_in' => '84500.00',

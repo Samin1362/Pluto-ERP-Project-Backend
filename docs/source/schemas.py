@@ -169,9 +169,11 @@ s("PartyStatement", "Statement of account.", statement_no="str!", party="ref:Par
 s("StatementSendRequest", "Send statements.", party_ids="[id]!", date_from="date!", date_to="date!", include_aging="bool")
 
 # ---------------------------------------------------------------- inventory
-s("ProductInput", "Create or edit a product or service.", item_type="enum:product|service!", name="str:190!", code="str:30?", category_id="id?", unit_id="id!", barcode="str:40?",
+s("ProductInput", "Create or edit a product or service. `code` is the item's SKU, the value of its Code 128 barcode: left empty on create it is numbered from the category's series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code.", item_type="enum:product|service!", name="str:190!", code="str:30?", category_id="id?", unit_id="id!", barcode="str:40?",
   last_purchase_cost="cost?", selling_price="money!", wholesale_price="money?", tax_rule_id="id?", income_ledger_id="id!", expense_ledger_id="id?", stock_group_id="id?",
   preferred_supplier_id="id?", is_active="bool", warehouses="[ref:ProductWarehouseInput]", units="[ref:ProductUnitInput]")
+s("Barcode", "A Code 128 barcode (SKU and labels). image is an SVG data URI (data:image/svg+xml;base64,...) for an <img>; value is what it encodes.", format="enum:code128!", value="str!", image="str!")
+s("ProductCodePreview", "The code (SKU) a new item would get, with its barcode. auto=true: the next number of the category's series, only taken when the item is saved (another save may take it first). auto=false: the code sent, upper-cased; available says whether another item already uses it.", code="str!", auto="bool!", available="bool!", barcode="ref:Barcode!")
 s("ProductUnitInput", "An extra unit of the item: 1 of unit_id = factor base units (BR-069). Sent on edit, the list replaces the item's extra units; a unit already used on a document line cannot be removed or change factor.", unit_id="id!", factor="rate!")
 s("ProductWarehouseInput", "Per-warehouse settings; opening_qty only on create.", warehouse_id="id!", reorder_level="qty", reorder_qty="qty", opening_qty="qty", opening_unit_cost="cost")
 s("Product", "Product or service. Cost fields omitted without inventory.view_costs (BR-052).", id="id!", item_type="enum:product|service!", code="str!", name="str!", category="ref:Lookup?", unit="str!", unit_id="id!",

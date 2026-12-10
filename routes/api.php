@@ -354,7 +354,9 @@ Route::middleware(['jwt', 'throttle:api-user'])->group(function () {
         Route::post('products', [ProductController::class, 'store'])->middleware(['perm:inventory.create', 'idempotent']);
         Route::post('products/import', [ProductController::class, 'import'])->middleware(['perm:inventory.create', 'idempotent']);
         Route::delete('products/{id}', [ProductController::class, 'destroy'])->whereNumber('id')->middleware('perm:inventory.delete');
+        Route::get('products/code-preview', [ProductController::class, 'codePreview'])->middleware('perm:inventory.view'); // SKU and barcodes
         Route::get('products/{id}', [ProductController::class, 'show'])->whereNumber('id')->middleware('perm:inventory.view');
+        Route::get('products/{id}/labels/pdf', [ProductController::class, 'labels'])->whereNumber('id')->middleware('perm:inventory.view');
         Route::patch('products/{id}', [ProductController::class, 'update'])->whereNumber('id')->middleware('perm:inventory.edit');
 
         Route::get('stock-movements', [StockMovementController::class, 'index'])->middleware('perm:inventory.view');

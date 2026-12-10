@@ -118,8 +118,8 @@ Approval limits (defaults): Finance manager pays up to ৳ 5,00,000 without appr
 | FR-024 | Parties | Users print, download or e-mail a statement of account with an aging summary. | B8, C8 | 5 |
 | FR-025 | Parties | Users make a party inactive; parties without history can be deleted. | B3, C3, L7 | 3 |
 | FR-030 | Inventory | Users list products and services with stock status, and filter by type, category, warehouse and stock level. | D1 | 2 |
-| FR-031 | Inventory | Users add and edit products (stock-tracked) and services (no stock fields), with pricing, accounts and per-warehouse reorder levels. | D2, D3 | 3 |
-| FR-032 | Inventory | Users view product details: stock by warehouse, recent movements and price history. | D4 | 1 |
+| FR-031 | Inventory | Users add and edit products (stock-tracked) and services (no stock fields), with pricing, accounts and per-warehouse reorder levels. | D2, D3 | 4 |
+| FR-032 | Inventory | Users view product details: stock by warehouse, recent movements and price history. | D4 | 2 |
 | FR-033 | Inventory | Users manage product categories, stock groups, units and warehouses. | D5, D6, D7, D8 | 15 |
 | FR-034 | Inventory | Users view the stock movement history with filters. | D9 | 1 |
 | FR-035 | Inventory | Users post stock adjustments from a count, with the value change posted to the books. | D10 | 8 |

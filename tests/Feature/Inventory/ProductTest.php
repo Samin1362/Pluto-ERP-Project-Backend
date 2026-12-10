@@ -68,7 +68,7 @@ class ProductTest extends TestCase
         $r = $this->req('POST', '/api/v1/products', $this->oil(['category_id' => $cat, 'stock_group_id' => $group, 'barcode' => '8941100500012',
             'wholesale_price' => '900.00', 'last_purchase_cost' => '845.5000', 'preferred_supplier_id' => $supplier,
             'warehouses' => [['warehouse_id' => $this->ids['tej'], 'reorder_level' => '20', 'reorder_qty' => '50', 'opening_qty' => '0']]]))->assertCreated();
-        $r->assertHeader('ETag', 'W/"1"')->assertJsonPath('data.code', 'OIL-0001')->assertJsonPath('data.item_type', 'product')
+        $r->assertHeader('ETag', 'W/"1"')->assertJsonPath('data.code', 'OIL-00001')->assertJsonPath('data.item_type', 'product')
             ->assertJsonPath('data.category.name', 'Edible oils')->assertJsonPath('data.stock_group.name', 'Trading goods')->assertJsonPath('data.unit', 'jar')
             ->assertJsonPath('data.preferred_supplier.code', 'SUP-0001')->assertJsonPath('data.selling_price', '920.00')
             ->assertJsonPath('data.track_stock', true)->assertJsonPath('data.on_hand', '0.000')->assertJsonPath('data.stock_status', 'out_of_stock')
@@ -82,10 +82,10 @@ class ProductTest extends TestCase
         $this->assertSame(0, DB::table('stock_balances')->count(), 'no stock is created');
 
         // Codes: the series continues; a user-entered code is kept (upper-cased); without a prefix the series is PRD.
-        $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Mustard oil 1L', 'category_id' => $cat]))->assertJsonPath('data.code', 'OIL-0002');
+        $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Mustard oil 1L', 'category_id' => $cat]))->assertJsonPath('data.code', 'OIL-00002');
         $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Rice 50kg', 'code' => 'rice-50']))->assertJsonPath('data.code', 'RICE-50');
-        $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Sugar']))->assertJsonPath('data.code', 'PRD-0001');
-        $this->req('GET', "/api/v1/products/{$id}")->assertOk()->assertJsonPath('data.code', 'OIL-0001')->assertHeader('ETag', 'W/"1"');
+        $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Sugar']))->assertJsonPath('data.code', 'PRD-00001');
+        $this->req('GET', "/api/v1/products/{$id}")->assertOk()->assertJsonPath('data.code', 'OIL-00001')->assertHeader('ETag', 'W/"1"');
     }
 
     public function test_a_service_tracks_no_stock(): void
