@@ -50,7 +50,7 @@ A = {
     "D1": ["nav:D2", "POST /products/import (dry_run=true) → POST /products/import (dry_run=false)", "export:GET /products", "nav:D4", "nav:D3"],
     "D2": [DISCARD, "POST /products → ui:reset the form", "POST /products → nav:D4", "POST /units"],
     "D3": [DISCARD, "PATCH /products/{id}", "nav:D10", "dlg:L7 → DELETE /products/{id}"],
-    "D4": ["nav:D3", "nav:D10", "nav:D11", "nav:D9"],
+    "D4": ["nav:D3", "nav:D10", "nav:D11", "nav:D9", "ui:labels dialog (copies, layout, price) → GET /products/code-preview → GET /products/{id}/labels/pdf → ui:print"],
     "D5": ["POST /product-categories", "PATCH /product-categories/{id}", "PATCH /product-categories/{id} (sort_order)", "dlg:L7 → DELETE /product-categories/{id}"],
     "D6": ["POST /stock-groups", "PATCH /stock-groups/{id}", PRINT, "dlg:L7 → DELETE /stock-groups/{id}"],
     "D7": ["nav:D8", "nav:D11", "POST /warehouses"],

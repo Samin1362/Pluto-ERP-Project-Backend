@@ -184,6 +184,10 @@ class OpenApiConformanceTest extends TestCase
         $this->assertConforms($this->api('PATCH', "/api/v1/products/{$id}", $t, $c, ['selling_price' => '930.00'], ['If-Match' => 'W/"1"']), 'PATCH', '/products/{id}');
         $this->assertConforms($this->api('PATCH', "/api/v1/products/{$id}", $t, $c, ['on_hand' => '5'], ['If-Match' => 'W/"2"']), 'PATCH', '/products/{id}'); // 422
         $this->assertConforms($this->api('PATCH', "/api/v1/products/{$id}", $t, $c, ['name' => 'X'], ['If-Match' => 'W/"1"']), 'PATCH', '/products/{id}'); // 409
+        $this->assertConforms($this->api('GET', '/api/v1/products/code-preview', $t, $c), 'GET', '/products/code-preview');                  // SKU and barcodes
+        $this->assertConforms($this->api('GET', '/api/v1/products/code-preview?code=abc-1', $t, $c), 'GET', '/products/code-preview');
+        $this->assertConforms($this->api('GET', '/api/v1/products/code-preview?code=a%20b', $t, $c), 'GET', '/products/code-preview');      // 422
+        $this->assertConforms($this->api('GET', "/api/v1/products/{$id}/labels/pdf?copies=0", $t, $c), 'GET', '/products/{id}/labels/pdf'); // 422
 
         $this->assertConforms($this->api('GET', "/api/v1/products?q=oil&sort=-on_hand&warehouse_id={$w}&per_page=5", $t, $c), 'GET', '/products');
         $this->assertConforms($this->api('GET', '/api/v1/products?active=all', $store, $c), 'GET', '/products');                        // masked

@@ -349,6 +349,13 @@ export interface BankFacilityInput {
   is_active?: boolean
 }
 
+/** A Code 128 barcode (SKU and labels). image is an SVG data URI (data:image/svg+xml;base64,...) for an <img>; value is what it encodes. */
+export interface Barcode {
+  format: 'code128'
+  value: string
+  image: string
+}
+
 /** Location. */
 export interface Branch {
   id: number
@@ -2175,12 +2182,20 @@ export interface Product {
   version: number
 }
 
+/** The code (SKU) a new item would get, with its barcode. auto=true: the next number of the category's series, only taken when the item is saved (another save may take it first). auto=false: the code sent, upper-cased; available says whether another item already uses it. */
+export interface ProductCodePreview {
+  code: string
+  auto: boolean
+  available: boolean
+  barcode: Barcode
+}
+
 /** multipart/form-data: `file` (CSV or XLSX, max 10 MB, columns per the import template) and `dry_run` query flag. */
 export interface ProductImport {
   file: string
 }
 
-/** Create or edit a product or service. */
+/** Create or edit a product or service. `code` is the item's SKU, the value of its Code 128 barcode: left empty on create it is numbered from the category's series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code. */
 export interface ProductInput {
   item_type: 'product' | 'service'
   name: string

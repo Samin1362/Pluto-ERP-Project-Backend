@@ -3,26 +3,26 @@ Last run: 24 rules, **23 passed, 1 failed**; 6 negative tests, 6 detected. Offic
 | Rule | Check | Items | Result |
 |---|---|---|---|
 | A01 | Document validates against the official OpenAPI 3.1 schema (schema-base: documents incl. Schema Objects) | 1 | ✅ pass |
-| A02 | Every component schema is valid JSON Schema 2020-12 (meta-schema check) | 255 | ✅ pass |
-| A03 | All $refs resolve and every component schema is used | 258 | ✅ pass |
-| A04 | Operations have unique camelCase operationIds, summary, description, tags, a 2xx, a default, and problem+json errors | 375 | ✅ pass |
-| A05 | Path templates and declared path parameters match; path parameters are required | 375 | ✅ pass |
-| A06 | Security: public only for sign-in flows, cookie only for refresh/logout, X-Company-Id on company-scoped calls, known permissions | 375 | ✅ pass |
-| A07 | Every operation that posts a journal entry takes an Idempotency-Key and documents its locking; every body can be rejected with 422 | 375 | ✅ pass |
+| A02 | Every component schema is valid JSON Schema 2020-12 (meta-schema check) | 257 | ✅ pass |
+| A03 | All $refs resolve and every component schema is used | 260 | ✅ pass |
+| A04 | Operations have unique camelCase operationIds, summary, description, tags, a 2xx, a default, and problem+json errors | 377 | ✅ pass |
+| A05 | Path templates and declared path parameters match; path parameters are required | 377 | ✅ pass |
+| A06 | Security: public only for sign-in flows, cookie only for refresh/logout, X-Company-Id on company-scoped calls, known permissions | 377 | ✅ pass |
+| A07 | Every operation that posts a journal entry takes an Idempotency-Key and documents its locking; every body can be rejected with 422 | 377 | ✅ pass |
 | A08 | Every 201 response declares a Location header | 65 | ✅ pass |
 | A09 | Collections use the paginated envelope {data[], meta} | 63 | ✅ pass |
 | A10 | Every error code exists in the catalogue, has its HTTP status documented on the operation, and every catalogue code is reachable | 92 | ✅ pass |
 | A11 | Request-only schemas reject unknown properties (additionalProperties: false) | 116 | ✅ pass |
-| A12 | Money, quantity, cost and rate fields are decimal strings (never JSON numbers) | 255 | ✅ pass |
+| A12 | Money, quantity, cost and rate fields are decimal strings (never JSON numbers) | 256 | ✅ pass |
 | A13 | PUT/PATCH on a versioned table requires If-Match, and If-Match is only required where a version exists | 45 | ✅ pass |
 | A14 | Request fields are stored: each maps to a column (or is declared virtual) with a compatible length, enum values and nullability | 406 | ✅ pass |
 | A15 | Response enum fields have exactly the values the database allows | 29 | ✅ pass |
-| A16 | Every action of every page maps to API calls, a dialog, navigation or explicit client behaviour, and every target exists | 569 | ❌ P3: 3 actions but 2 targets |
+| A16 | Every action of every page maps to API calls, a dialog, navigation or explicit client behaviour, and every target exists | 570 | ❌ P3: 3 actions but 2 targets |
 | A17 | Every data-changing endpoint is triggered by at least one page action (only token refresh is system-driven) | 216 | ✅ pass |
 | A18 | Every page has at least one endpoint (shared components use their host page's) | 168 | ✅ pass |
-| A19 | For every action, at least one role can both open the page and call the endpoint | 363 | ✅ pass |
-| A20 | Database operations name real tables; nothing deletes posted or append-only rows; every write changes something | 1571 | ✅ pass |
-| A21 | Every parameter has a typed schema | 614 | ✅ pass |
+| A19 | For every action, at least one role can both open the page and call the endpoint | 365 | ✅ pass |
+| A20 | Database operations name real tables; nothing deletes posted or append-only rows; every write changes something | 1576 | ✅ pass |
+| A21 | Every parameter has a typed schema | 620 | ✅ pass |
 | A22 | Business rules exist; 46 rejecting rules map to error codes | 388 | ✅ pass |
 | A23 | Calculate/preview endpoints never reject on business state; they return warnings[] (BR-015) | 5 | ✅ pass |
 | A24 | Ledger/stock writes are coherent: entries have lines, stock movements update balances, system entries take an SJ number, bulk post = single post | 96 | ✅ pass |

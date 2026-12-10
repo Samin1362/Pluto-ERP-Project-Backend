@@ -56,9 +56,9 @@
 | [C7](#page-c7) | Outstanding bills | Parties | Report | `parties.view` | 2 | Supp-Outstanding.dc.html |
 | [C8](#page-c8) | Supplier statement | Parties | Print | `parties.view` | 4 | Supp-Statement.dc.html |
 | [D1](#page-d1) | Product list | Inventory | List | `inventory.view` | 5 | Inventory.dc.html (D1) |
-| [D2](#page-d2) | Add product or service | Inventory | Form | `inventory.create` | 7 | Inv-Add.dc.html, Inv-Service.dc.html |
-| [D3](#page-d3) | Edit product | Inventory | Form | `inventory.edit` | 4 | Inv-Edit.dc.html |
-| [D4](#page-d4) | Product details | Inventory | Detail | `inventory.view` | 1 | Inv-Details.dc.html |
+| [D2](#page-d2) | Add product or service | Inventory | Form | `inventory.create` | 8 | Inv-Add.dc.html, Inv-Service.dc.html |
+| [D3](#page-d3) | Edit product | Inventory | Form | `inventory.edit` | 5 | Inv-Edit.dc.html |
+| [D4](#page-d4) | Product details | Inventory | Detail | `inventory.view` | 3 | Inv-Details.dc.html |
 | [D5](#page-d5) | Product categories | Inventory | List | `inventory.view` | 5 | Inv-Categories.dc.html |
 | [D6](#page-d6) | Stock groups | Inventory | Tree | `inventory.view` | 4 | Inv-Groups.dc.html |
 | [D7](#page-d7) | Warehouse list | Inventory | List | `inventory.view` | 2 | Inv-Warehouses.dc.html |
@@ -876,10 +876,11 @@ Each entry follows the 13 points of the brief: (1) purpose · (2) components and
    |---|---|---|---|
    | Kind | segmented | req | product or service |
    | Name | text | req | include pack size |
-   | Item code | text | opt | suggested from category prefix; unique |
+   | Item code (SKU) | text | opt | next number of the category series (parent + sub-category prefix, e.g. ELE-MOB-00001) when empty; unique; never changes after save |
+   | Barcode preview | readonly | — | Code 128 of the SKU |
    | Category | select | opt |  |
    | Unit | select | req |  |
-   | Barcode | text | opt | unique (products) |
+   | Barcode | text | opt | manufacturer barcode; unique (products) |
    | Purchase cost | money | opt | products; >= 0 |
    | Selling price | money | req | >= 0 |
    | Wholesale price | money | opt | >= 0 |
@@ -894,7 +895,7 @@ Each entry follows the 13 points of the brief: (1) purpose · (2) components and
 6. **Tables:** —
 7. **Validation and rules:** Name and selling price required<br>Code and barcode unique in company<br>Opening quantity requires a cost (posts opening stock, BR-028)<br>BR-028: Opening balances (parties, ledgers, banks, stock) are posted as opening_balance entries dated the FY start against the opening balance adjustment ledger, and are locked after the first document.<br>BR-052: Users without inventory.view_costs never receive cost, value or margin fields from the API.
 8. **Roles allowed:** `inventory.create` → Owner, Store keeper. Actions additionally check their own permission (see endpoints).
-9. **APIs:** [`GET /tax-rules`](05-API-Specification.md#gettaxrules), [`POST /products`](05-API-Specification.md#postproducts), [`GET /product-categories`](05-API-Specification.md#getproductcategories), [`GET /stock-groups`](05-API-Specification.md#getstockgroups), [`GET /units`](05-API-Specification.md#getunits), [`POST /units`](05-API-Specification.md#postunits), [`GET /ledgers`](05-API-Specification.md#getledgers)
+9. **APIs:** [`GET /tax-rules`](05-API-Specification.md#gettaxrules), [`POST /products`](05-API-Specification.md#postproducts), [`GET /products/code-preview`](05-API-Specification.md#getproductscodepreview), [`GET /product-categories`](05-API-Specification.md#getproductcategories), [`GET /stock-groups`](05-API-Specification.md#getstockgroups), [`GET /units`](05-API-Specification.md#getunits), [`POST /units`](05-API-Specification.md#postunits), [`GET /ledgers`](05-API-Specification.md#getledgers)
 10. **Entities:** `account_groups`, `audit_logs`, `journal_entries`, `journal_lines`, `ledgers`, `product_categories`, `product_units`, `product_warehouse_settings`, `products`, `stock_balances`, `stock_groups`, `stock_movements`, `tax_rules`, `units`
 11. **Workflows:** — · FR: FR-031
 12. **States:** Loading: skeleton fields when editing. Validation: banner 'Fix N fields' (role=alert) and inline errors from 422 `errors` (L8). Saving: primary button busy and disabled; Idempotency-Key reused on retry. Success: toast and navigate to details. Conflict: 409 banner with reload, edits kept (L11). Unsaved changes dialog on leave (L13).
@@ -909,13 +910,13 @@ Each entry follows the 13 points of the brief: (1) purpose · (2) components and
 
    | Field | Type | Req. | Rule |
    |---|---|---|---|
-   | Same as D2 | — | — | on-hand quantity read-only; kind locked once used |
+   | Same as D2 | — | — | on-hand quantity read-only; kind locked once used; item code read-only |
 5. **Actions → API** ([full map](05-API-Specification.md#actions-d3)): Cancel → ui:discard changes (L13 unsaved-changes dialog when dirty)<br>Save changes → PATCH /products/{id}<br>Go to stock adjustment → nav:D10<br>Delete product (NEW, only without history) → dlg:L7 → DELETE /products/{id}
 6. **Tables:** —
 7. **Validation and rules:** BR-026: A party, product, warehouse or ledger with history cannot be deleted, only made inactive; inactive records cannot be used on new documents.<br>BR-049: Updates must send the current version (If-Match); a mismatch is rejected with 409 and the user's input is preserved.
 8. **Roles allowed:** `inventory.edit` → Owner, Store keeper. Actions additionally check their own permission (see endpoints).
-9. **APIs:** [`GET /audit-logs`](05-API-Specification.md#getauditlogs), [`GET /products/{id}`](05-API-Specification.md#getproductsid), [`PATCH /products/{id}`](05-API-Specification.md#patchproductsid), [`DELETE /products/{id}`](05-API-Specification.md#deleteproductsid)
-10. **Entities:** `audit_logs`, `product_units`, `product_warehouse_settings`, `products`, `purchase_bill_lines`, `sales_invoice_lines`, `stock_balances`, `stock_movements`, `users`
+9. **APIs:** [`GET /audit-logs`](05-API-Specification.md#getauditlogs), [`GET /products/code-preview`](05-API-Specification.md#getproductscodepreview), [`GET /products/{id}`](05-API-Specification.md#getproductsid), [`PATCH /products/{id}`](05-API-Specification.md#patchproductsid), [`DELETE /products/{id}`](05-API-Specification.md#deleteproductsid)
+10. **Entities:** `audit_logs`, `product_categories`, `product_units`, `product_warehouse_settings`, `products`, `purchase_bill_lines`, `sales_invoice_lines`, `stock_balances`, `stock_movements`, `users`
 11. **Workflows:** — · FR: FR-031
 12. **States:** Loading: skeleton fields when editing. Validation: banner 'Fix N fields' (role=alert) and inline errors from 422 `errors` (L8). Saving: primary button busy and disabled; Idempotency-Key reused on retry. Success: toast and navigate to details. Conflict: 409 banner with reload, edits kept (L11). Unsaved changes dialog on leave (L13).
 13. **Depends on:** [D10](#page-d10)
@@ -926,12 +927,12 @@ Each entry follows the 13 points of the brief: (1) purpose · (2) components and
 1. **Purpose:** Stock by warehouse, recent movements, item facts and price history.
 2. **Components and layout:** Header actions Edit / Adjust / Transfer; 4 StatTiles (on hand, value*, sold 30 days, margin*); stock-by-warehouse table; recent movements; aside facts and price history. _Source: Inv-Details.dc.html._
 3–4. **Inputs:** none (read-only page; filters listed below)
-5. **Actions → API** ([full map](05-API-Specification.md#actions-d4)): Edit → nav:D3<br>Adjust → nav:D10<br>Transfer → nav:D11<br>All movements → nav:D9
+5. **Actions → API** ([full map](05-API-Specification.md#actions-d4)): Edit → nav:D3<br>Adjust → nav:D10<br>Transfer → nav:D11<br>All movements → nav:D9<br>Print barcode labels (NEW, SKU and barcodes) → ui:labels dialog (copies, layout, price) → GET /products/code-preview → GET /products/{id}/labels/pdf → ui:print
 6. **Table:** columns Warehouse, On hand, Reorder at, Value (৳)*, Status; server-side pagination and sorting.
 7. **Validation and rules:** BR-052: Users without inventory.view_costs never receive cost, value or margin fields from the API.
 8. **Roles allowed:** `inventory.view` → Owner, Finance manager, Accountant, Sales staff, Store keeper, Viewer. Actions additionally check their own permission (see endpoints).
-9. **APIs:** [`GET /products/{id}`](05-API-Specification.md#getproductsid)
-10. **Entities:** `audit_logs`, `product_units`, `product_warehouse_settings`, `products`, `stock_balances`
+9. **APIs:** [`GET /products/code-preview`](05-API-Specification.md#getproductscodepreview), [`GET /products/{id}/labels/pdf`](05-API-Specification.md#getproductsidlabelspdf), [`GET /products/{id}`](05-API-Specification.md#getproductsid)
+10. **Entities:** `audit_logs`, `companies`, `product_categories`, `product_units`, `product_warehouse_settings`, `products`, `stock_balances`, `units`
 11. **Workflows:** — · FR: FR-032
 12. **States:** Loading: skeleton strip and tabs. Not found: 404 page (L15). Error per card with Retry. Success toasts after actions.
 13. **Depends on:** [D9](#page-d9), [D10](#page-d10), [D11](#page-d11)

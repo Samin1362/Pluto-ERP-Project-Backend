@@ -39,7 +39,13 @@ final class ProductService
     public function create(array $data): Product
     {
         return DB::transaction(function () use ($data) {
+            // Every create takes the company row first, typed code or not, so an auto number and a typed code saved at
+            // the same moment cannot meet in the unique index (company_id, code) as a server error.
+            Company::whereKey($this->current->id())->lockForUpdate()->first();
             $this->checkRules($data['item_type'], $data);
+            if (isset($data['code']) && Product::withTrashed()->where('code', $data['code'])->exists()) {
+                throw new ApiProblem('validation_failed', errors: ['code' => ['Another item already uses this code']]);
+            }
             $product = new Product(['is_active' => true]);
             $product->fill(collect($data)->except(['warehouses', 'units'])->all());
             $product->track_stock = $data['item_type'] === 'product';
@@ -66,6 +72,11 @@ final class ProductService
             if ((int) $product->lock_version !== $expectedVersion) {
                 throw new ApiProblem('version_conflict', extra: ['current_version' => (int) $product->lock_version]);
             }
+            if (array_key_exists('code', $data) && $data['code'] !== $product->code) {
+                // The code is the item's SKU and the value of its printed barcode labels, so it never changes.
+                throw new ApiProblem('validation_failed', errors: ['code' => ['The item code (SKU) cannot change once the item is saved']]);
+            }
+            unset($data['code']);
             $type = $data['item_type'] ?? $product->item_type;
             if ($type !== $product->item_type && $this->hasHistory($product)) {
                 throw new ApiProblem('validation_failed', errors: ['item_type' => ['This item is already used on documents, so it cannot change between product and service.']]);
@@ -164,19 +175,45 @@ final class ProductService
     }
 
     /**
-     * Next free code in the series of the category's prefix (e.g. OIL-0007; a sub-category without one uses its
-     * parent's), or PRD-0001… without a prefix. The company row is locked so two saves cannot take the same number;
-     * soft-deleted codes are never reused.
+     * The code (SKU) a new item in this category would get now, without taking it (GET /products/code-preview): another
+     * save may take it first, so create() works it out again under the company lock.
+     */
+    public function previewCode(?int $categoryId): string
+    {
+        return $this->nextCode($categoryId);
+    }
+
+    /**
+     * The series prefix of a category: parent and sub-category prefixes joined (ELE-MOB), else the one that is set
+     * (a sub-category without its own prefix uses its parent's), else PRD.
+     */
+    public static function seriesPrefix(?ProductCategory $category): string
+    {
+        $own = $category?->code_prefix ?: null;
+        $parent = $category?->parent?->code_prefix ?: null;
+
+        return implode('-', array_filter([$parent, $own])) ?: 'PRD';
+    }
+
+    /**
+     * Next free code in the category's series, e.g. ELE-MOB-00001. A new series has 5 digits; a series that already
+     * has codes keeps their width (OIL-0007 → OIL-0008), so existing numbering does not jump. Codes typed by hand in
+     * the same pattern count too, and soft-deleted codes are never reused. Callers inside create() hold the company row.
      */
     private function nextCode(?int $categoryId): string
     {
-        Company::whereKey($this->current->id())->lockForUpdate()->first();
         $category = $categoryId ? ProductCategory::with('parent')->find($categoryId) : null;
-        $prefix = $category?->code_prefix ?: ($category?->parent?->code_prefix ?: 'PRD');
-        $last = Product::withTrashed()->where('code', 'like', "{$prefix}-%")->pluck('code')
-            ->map(fn ($c) => preg_match('/^'.preg_quote($prefix, '/').'-(\d+)$/', $c, $m) ? (int) $m[1] : 0)->max() ?? 0;
+        $prefix = self::seriesPrefix($category);
+        $last = 0;
+        $width = 5;
+        foreach (Product::withTrashed()->where('code', 'like', "{$prefix}-%")->pluck('code') as $code) {
+            if (preg_match('/^'.preg_quote($prefix, '/').'-(\d+)$/', $code, $m) && (int) $m[1] >= $last) {
+                $last = (int) $m[1];
+                $width = strlen($m[1]);
+            }
+        }
 
-        return $prefix.'-'.str_pad((string) ($last + 1), 4, '0', STR_PAD_LEFT);
+        return $prefix.'-'.str_pad((string) ($last + 1), $width, '0', STR_PAD_LEFT);
     }
 
     /** Upserts reorder settings for the warehouses sent; warehouses not sent keep theirs. */

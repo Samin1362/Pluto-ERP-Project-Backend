@@ -197,4 +197,32 @@ class PostingConcurrencyTest extends BaseTestCase
         $this->assertSame([['ok' => true]], $this->postInParallel([$bill]));
         $this->assertBooks();
     }
+
+    /**
+     * SKU and barcodes: products saved at the same moment in one category get consecutive, distinct codes (the company
+     * row lock), and two saves of the same typed code end in one item and one 422, never a server error.
+     */
+    public function test_parallel_product_creates_get_distinct_codes(): void
+    {
+        $c = $this->company->id;
+        $cat = fn (string $name, string $prefix, ?int $parent = null) => DB::table('product_categories')->insertGetId(['company_id' => $c, 'parent_id' => $parent,
+            'name' => $name, 'code_prefix' => $prefix, 'created_at' => now(), 'updated_at' => now()]);
+        $mob = $cat('Mobiles', 'MOB', $cat('Electronics', 'ELE'));
+
+        $results = $this->postInParallel([[$mob, '-'], [$mob, '-'], [$mob, '-'], [$mob, '-']], 'create-product.php');
+        $codes = collect($results)->each(fn ($r) => $this->assertTrue($r['ok'], json_encode($results)))->pluck('code')->sort()->values()->all();
+        $this->assertSame(['ELE-MOB-00001', 'ELE-MOB-00002', 'ELE-MOB-00003', 'ELE-MOB-00004'], $codes);
+
+        // Two saves of one typed code and an auto save in parallel: whichever order the lock gives them, ELE-MOB-00005
+        // exists once, the losers get a 422 and nothing ends in a server error or a duplicate.
+        $results = $this->postInParallel([[$mob, 'ELE-MOB-00005'], [$mob, 'ELE-MOB-00005'], [$mob, '-']], 'create-product.php');
+        $msg = json_encode($results);
+        foreach ($results as $r) {
+            $this->assertTrue($r['ok'] || $r['code'] === 'validation_failed', $msg);
+        }
+        $ok = collect($results)->where('ok', true)->pluck('code');
+        $this->assertSame($ok->unique()->count(), $ok->count(), $msg);
+        $this->assertSame(1, $ok->filter(fn ($code) => $code === 'ELE-MOB-00005')->count(), $msg);
+        $this->assertSame(4 + $ok->count(), DB::table('products')->where('company_id', $c)->where('code', 'like', 'ELE-MOB-%')->count());
+    }
 }

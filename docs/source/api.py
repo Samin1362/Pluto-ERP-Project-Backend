@@ -307,6 +307,10 @@ E("POST", "/products", "Create a product or service (optional opening stock per 
   ["products", "product_units", "product_warehouse_settings", "stock_balances", "stock_movements", "journal_entries", "journal_lines", "audit_logs"], ["D2", "L5"],
   rules=["BR-028", "BR-017", "BR-069"], req="ProductInput", resp="Product", idem=True, tx=TXP, tag=T, fr=["FR-031"], codes=[201, 422])
 E("POST", "/products/import", "Import products from CSV/XLSX: dry_run=true validates and previews, false creates in one transaction", "inventory.create", ["products", "product_categories", "units", "ledgers", "tax_rules", "product_warehouse_settings", "audit_logs"], ["D1"], rules=["BR-036", "BR-026"], req="ProductImport", resp="ImportResult", params=["dry_run"], idem=True, tag=T, fr=["FR-030"], codes=[200, 201, 413, 415, 422], added="C-05")
+E("GET", "/products/code-preview", "The code (SKU) a new item would get from its category's series, or a typed code checked, with its Code 128 barcode (no write)", "inventory.view", ["products", "product_categories"], ["D2", "D3"],
+  params=["category_id", "code"], resp="ProductCodePreview", tag=T, fr=["FR-031"], added="SKU and barcodes")
+E("GET", "/products/{id}/labels/pdf", "Printable barcode labels of an item: Code 128 of its code, name and optionally its price", "inventory.view", ["products", "units", "companies"], ["D4"],
+  params=["copies", "layout", "show_price"], resp="Binary", tag=T, fr=["FR-032"], added="SKU and barcodes")
 E("GET", "/products/{id}", "Product with stock by warehouse, costs (if permitted) and price history", "inventory.view", ["products", "product_units", "stock_balances", "product_warehouse_settings", "audit_logs"], ["D3", "D4"],
   rules=["BR-052"], resp="Product", tag=T, fr=["FR-032"])
 E("PATCH", "/products/{id}", "Edit a product (quantities never change here)", "inventory.edit", ["products", "product_units", "product_warehouse_settings", "audit_logs"], ["D3"], rules=["BR-026", "BR-049", "BR-069"], req="ProductInput", resp="Product", ifmatch=True, tag=T, fr=["FR-031"])

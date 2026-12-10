@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Read model for GET /products (D1, backlog P3.1-BE-06; FR-030). Stock figures per product come from
  * stock_balances against the reorder levels, for all warehouses or only the one in `warehouse_id`, computed in MySQL.
+ * With `q` and no `sort`, an exact code (SKU) or barcode match is listed first (scanning; SKU and barcodes).
  */
 final class ProductQuery
 {
@@ -50,9 +51,12 @@ final class ProductQuery
         if ($active !== 'all') {
             $inner->where('p.is_active', $active === 'true');
         }
+        $exact = ($f['q'] ?? '') !== '' && ! isset($f['sort']);
         if (($f['q'] ?? '') !== '') {
             $term = '%'.addcslashes($f['q'], '%_\\').'%';
             $inner->where(fn ($w) => $w->where('p.name', 'like', $term)->orWhere('p.code', 'like', $term)->orWhere('p.barcode', 'like', $term));
+            // A scanned or typed SKU / barcode: the item it names exactly comes first (pickers pick it on Enter).
+            $inner->selectRaw('CASE WHEN p.code = ? OR p.barcode = ? THEN 1 ELSE 0 END as exact_match', [trim($f['q']), trim($f['q'])]);
         }
 
         $q = DB::query()->fromSub($inner, 'x');
@@ -60,6 +64,10 @@ final class ProductQuery
             $q->where('x.stock_status', $f['stock_status']);
         }
         $sort = $f['sort'] ?? 'name';
+
+        if ($exact) {
+            $q->orderByDesc('x.exact_match');
+        }
 
         return $q->orderBy('x.'.ltrim($sort, '-'), str_starts_with($sort, '-') ? 'desc' : 'asc')->orderBy('x.id')
             ->paginate((int) ($f['per_page'] ?? 25), ['x.id', 'x.on_hand', 'x.stock_value', 'x.avg_cost', 'x.stock_status'], 'page', (int) ($f['page'] ?? 1));

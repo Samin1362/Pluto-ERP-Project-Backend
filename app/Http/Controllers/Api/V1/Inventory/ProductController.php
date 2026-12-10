@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Api\V1\Inventory;
 
 use App\Domain\Access\PermissionResolver;
+use App\Domain\Inventory\BarcodeService;
 use App\Domain\Inventory\ProductImportService;
+use App\Domain\Inventory\ProductLabelPdf;
 use App\Domain\Inventory\ProductService;
 use App\Http\Controllers\Concerns\ReadsIfMatch;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\ProductCodePreviewRequest;
 use App\Http\Requests\Inventory\ProductImportRequest;
+use App\Http\Requests\Inventory\ProductLabelRequest;
 use App\Http\Requests\Inventory\ProductListRequest;
 use App\Http\Requests\Inventory\ProductRequest;
 use App\Http\Resources\ProductResource;
@@ -44,6 +48,33 @@ class ProductController extends Controller
             'data' => $rows->map(fn ($r, $id) => (new ProductResource($products[$id], $r, $costs))->resolve($request))->values()->all(),
             'meta' => ['current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()],
         ]);
+    }
+
+    /**
+     * GET /products/code-preview (D2; SKU and barcodes): without `code`, the next code of the category's series (not taken
+     * until the item is saved); with one, that code and whether it is free. Either way with its Code 128 barcode.
+     */
+    public function codePreview(ProductCodePreviewRequest $request, BarcodeService $barcodes): JsonResponse
+    {
+        $typed = $request->validated('code');
+        $category = $request->validated('category_id');
+        $code = $typed ?? $this->products->previewCode($category === null ? null : (int) $category);
+
+        return response()->json(['data' => [
+            'code' => $code,
+            'auto' => $typed === null,
+            'available' => ! Product::withTrashed()->where('code', $code)->exists(),
+            'barcode' => $barcodes->code128($code),
+        ]]);
+    }
+
+    /** GET /products/{id}/labels/pdf (D4 Print barcode labels). */
+    public function labels(ProductLabelRequest $request, int $id, ProductLabelPdf $pdf): Response
+    {
+        $product = Product::findOrFail($id);
+
+        return response($pdf->render($product, $request->copies(), $request->layout(), $request->showPrice()), 200,
+            ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="labels-'.$product->code.'.pdf"']);
     }
 
     /** DELETE /products/{id} (P3.1-BE-06): unused items only (409 has_history otherwise). */

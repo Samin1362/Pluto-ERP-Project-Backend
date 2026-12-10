@@ -13169,6 +13169,236 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/products/code-preview:
+    get:
+      operationId: getProductsCodePreview
+      summary: The code (SKU) a new item would get from its category's series, or a typed code checked, with its Code 128 barcode (no write)
+      tags:
+      - Inventory
+      description: "**Permission:** `inventory.view`  \n**Database:** read: product_categories, products  \n**Rules:** —"
+      x-permission: inventory.view
+      x-business-rules: []
+      x-requirements:
+      - FR-031
+      x-pages:
+      - D2
+      - D3
+      - D4
+      x-page-actions:
+      - 'D4: Print barcode labels (NEW, SKU and barcodes)'
+      x-tables:
+      - products
+      - product_categories
+      x-db-operations:
+        products: R
+        product_categories: R
+      x-error-codes:
+      - company_maintenance
+      - company_required
+      - not_a_member
+      - permission_denied
+      - server_error
+      - token_expired
+      - token_invalid
+      - unauthenticated
+      - validation_failed
+      x-contract-change: SKU and barcodes
+      parameters:
+      - name: category_id
+        in: query
+        required: false
+        schema:
+          type: string
+        description: category id
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+        description: code
+      - $ref: '#/components/parameters/CompanyHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProductCodePreview'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: W/"<version>" for If-Match
+        '400':
+          description: 'Malformed request: `company_required`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 'Not authenticated: `token_expired`, `token_invalid`, `unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not permitted: `not_a_member`, `permission_denied`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Validation or business-rule failure: `validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: 'Company temporarily unavailable (restore in progress): `company_maintenance`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait
+        default:
+          description: Unexpected error (`server_error`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/products/{id}/labels/pdf:
+    get:
+      operationId: getProductsIdLabelsPdf
+      summary: 'Printable barcode labels of an item: Code 128 of its code, name and optionally its price'
+      tags:
+      - Inventory
+      description: "**Permission:** `inventory.view`  \n**Database:** read: companies, products, units  \n**Rules:** —"
+      x-permission: inventory.view
+      x-business-rules: []
+      x-requirements:
+      - FR-032
+      x-pages:
+      - D4
+      x-page-actions:
+      - 'D4: Print barcode labels (NEW, SKU and barcodes)'
+      x-tables:
+      - products
+      - units
+      - companies
+      x-db-operations:
+        products: R
+        units: R
+        companies: R
+      x-error-codes:
+      - company_maintenance
+      - company_required
+      - not_a_member
+      - not_found
+      - permission_denied
+      - server_error
+      - token_expired
+      - token_invalid
+      - unauthenticated
+      - validation_failed
+      x-contract-change: SKU and barcodes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      - name: copies
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 1
+        description: Number of labels (1-200)
+      - name: layout
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - roll
+          - a4
+          default: roll
+        description: 'roll: one 50 x 25 mm label per page (label printer); a4: 3 x 8 labels per A4 sheet'
+      - name: show_price
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+        description: Print the selling price on the label
+      - $ref: '#/components/parameters/CompanyHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/pdf:
+              schema:
+                $ref: '#/components/schemas/Binary'
+        '400':
+          description: 'Malformed request: `company_required`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 'Not authenticated: `token_expired`, `token_invalid`, `unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'Not permitted: `not_a_member`, `permission_denied`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 'Not found (also for other companies'' records): `not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Validation or business-rule failure: `validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: 'Company temporarily unavailable (restore in progress): `company_maintenance`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait
+        default:
+          description: Unexpected error (`server_error`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/products/{id}:
     get:
       operationId: getProductsId
@@ -47935,7 +48165,8 @@ components:
       additionalProperties: false
     ProductInput:
       type: object
-      description: Create or edit a product or service.
+      description: 'Create or edit a product or service. `code` is the item''s SKU, the value of its Code 128 barcode: left empty on create it is numbered from the
+        category''s series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code.'
       properties:
         item_type:
           type: string
@@ -48029,6 +48260,40 @@ components:
       - selling_price
       - income_ledger_id
       additionalProperties: false
+    Barcode:
+      type: object
+      description: A Code 128 barcode (SKU and labels). image is an SVG data URI (data:image/svg+xml;base64,...) for an <img>; value is what it encodes.
+      properties:
+        format:
+          type: string
+          enum:
+          - code128
+        value:
+          type: string
+        image:
+          type: string
+      required:
+      - format
+      - value
+      - image
+    ProductCodePreview:
+      type: object
+      description: 'The code (SKU) a new item would get, with its barcode. auto=true: the next number of the category''s series, only taken when the item is saved
+        (another save may take it first). auto=false: the code sent, upper-cased; available says whether another item already uses it.'
+      properties:
+        code:
+          type: string
+        auto:
+          type: boolean
+        available:
+          type: boolean
+        barcode:
+          $ref: '#/components/schemas/Barcode'
+      required:
+      - code
+      - auto
+      - available
+      - barcode
     ProductUnitInput:
       type: object
       description: 'An extra unit of the item: 1 of unit_id = factor base units (BR-069). Sent on edit, the list replaces the item''s extra units; a unit already

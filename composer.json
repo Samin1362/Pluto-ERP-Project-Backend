@@ -12,6 +12,7 @@
         "laravel/framework": "^12.0",
         "lcobucci/jwt": "^5.3",
         "openspout/openspout": "^4.28",
+        "picqer/php-barcode-generator": "^3.2",
         "sentry/sentry-laravel": "^4.29"
     },
     "require-dev": {
