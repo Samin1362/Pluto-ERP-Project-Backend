@@ -87,7 +87,7 @@
   {
    "id": "V15",
    "title": "Defaults are valid for their type; enum defaults and values fit",
-   "checked": 295,
+   "checked": 296,
    "failures": []
   },
   {

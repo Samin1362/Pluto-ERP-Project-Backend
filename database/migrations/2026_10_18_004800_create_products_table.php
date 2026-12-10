@@ -33,7 +33,7 @@ return new class extends Migration
             $table->unsignedBigInteger('unit_id');
             $table->string('barcode', 40)->nullable();
             $table->decimal('last_purchase_cost', 18, 4)->nullable()->comment('Informational; valuation uses stock_balances');
-            $table->decimal('selling_price', 18, 2);
+            $table->decimal('selling_price', 18, 2)->default(0.00)->comment('0.00 = not priced yet (set later)');
             $table->decimal('wholesale_price', 18, 2)->nullable();
             $table->unsignedBigInteger('tax_rule_id')->nullable();
             $table->unsignedBigInteger('income_ledger_id')->comment('Sales income ledger for this item');

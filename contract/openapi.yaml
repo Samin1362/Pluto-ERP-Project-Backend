@@ -48166,7 +48166,8 @@ components:
     ProductInput:
       type: object
       description: 'Create or edit a product or service. `code` is the item''s SKU, the value of its Code 128 barcode: left empty on create it is numbered from the
-        category''s series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code.'
+        category''s series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code.
+        `selling_price` may be left out on create: the item is saved at 0.00 and priced later (PATCH).'
       properties:
         item_type:
           type: string
@@ -48204,7 +48205,9 @@ components:
           example: '845.0000'
           description: Decimal as string (cost)
         selling_price:
-          type: string
+          type:
+          - string
+          - 'null'
           pattern: ^-?\d{1,16}(\.\d{1,2})?$
           example: '118450.00'
           description: Decimal as string (money)
@@ -48257,7 +48260,6 @@ components:
       - item_type
       - name
       - unit_id
-      - selling_price
       - income_ledger_id
       additionalProperties: false
     Barcode:

@@ -7997,7 +7997,7 @@
      "name": "selling_price",
      "type": "decimal(18,2)",
      "nullable": false,
-     "default": null,
+     "default": "0.00",
      "generated": null,
      "auto_increment": false
     },

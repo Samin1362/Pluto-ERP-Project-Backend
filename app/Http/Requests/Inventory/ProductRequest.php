@@ -7,8 +7,8 @@ use App\Support\CurrentCompany;
 use Illuminate\Validation\Rule;
 
 /**
- * ProductInput (05 postProducts / patchProductsId, D2/D3, backlog P3.1-BE-05). POST needs kind, name, unit, selling
- * price and income account; PATCH is partial. On-hand quantity and average cost are not fields at all, so a PATCH
+ * ProductInput (05 postProducts / patchProductsId, D2/D3, backlog P3.1-BE-05). POST needs kind, name, unit and income
+ * account (the selling price may wait: 0.00); PATCH is partial. On-hand quantity and average cost are not fields at all, so a PATCH
  * that sends them is a 422 like any unknown field (TC-INV-005). Ledger natures and service rules are checked by
  * ProductService. `units` are the item's extra units with their factor to the base unit (BR-069, P10.7). Opening stock (opening_qty with opening_unit_cost) is taken only when the item is created (06 §11.2,
  * BR-028; P11.1-BE-05); afterwards stock changes through stock documents, so a PATCH must send 0.
@@ -63,7 +63,8 @@ class ProductRequest extends StrictRequest
             'unit_id' => [$req, 'required', 'integer', $exists('units')],
             'barcode' => ['sometimes', 'nullable', 'string', 'max:40', $barcode],
             'last_purchase_cost' => ['sometimes', 'nullable', 'string', 'regex:'.self::COST],
-            'selling_price' => [$req, 'required', 'string', 'regex:'.self::MONEY],
+            // Optional on create too (owner, 10 Dec 2026): left out or empty, ProductService saves 0.00 and it is priced later.
+            'selling_price' => ['sometimes', 'nullable', 'string', 'regex:'.self::MONEY],
             'wholesale_price' => ['sometimes', 'nullable', 'string', 'regex:'.self::MONEY],
             'tax_rule_id' => ['sometimes', 'nullable', 'integer', $exists('tax_rules')->where('is_active', true)],
             'income_ledger_id' => [$req, 'required', 'integer', $exists('ledgers')],
@@ -92,7 +93,6 @@ class ProductRequest extends StrictRequest
         return [
             'name.required' => 'Enter the item name',
             'unit_id.required' => 'Choose a unit',
-            'selling_price.required' => 'Enter the selling price',
             'selling_price.regex' => 'Enter an amount of 0 or more with up to 2 decimals',
             'wholesale_price.regex' => 'Enter an amount of 0 or more with up to 2 decimals',
             'last_purchase_cost.regex' => 'Enter a cost of 0 or more with up to 4 decimals',

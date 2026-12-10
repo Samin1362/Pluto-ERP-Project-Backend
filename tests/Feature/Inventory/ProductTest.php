@@ -104,7 +104,7 @@ class ProductTest extends TestCase
         $r = $this->assertProblem($this->req('POST', '/api/v1/products', ['item_type' => 'product', 'name' => ' ']), 422, 'validation_failed');
         $this->assertSame(['Enter the item name'], $r->json('errors.name'));
         $this->assertSame(['Choose a unit'], $r->json('errors.unit_id'));
-        $this->assertSame(['Enter the selling price'], $r->json('errors.selling_price'));
+        $this->assertNull($r->json('errors.selling_price'), 'the selling price may wait (0.00)');
         $this->assertSame(['Choose the income account'], $r->json('errors.income_ledger_id'));
 
         $this->req('POST', '/api/v1/products', $this->oil(['code' => 'OIL-1', 'barcode' => '111']))->assertCreated();
@@ -179,6 +179,20 @@ class ProductTest extends TestCase
         // Store keeper may create and edit (inventory.create/edit) and still gets masked answers.
         $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Rice 50kg']), token: $store)->assertCreated()->assertJsonMissingPath('data.avg_cost');
         $this->req('PATCH', "/api/v1/products/{$p['id']}", ['selling_price' => '930.00'], ['If-Match' => 'W/"1"'], $store)->assertOk()->assertJsonMissingPath('data.stock_value');
+    }
+
+    /** Owner, 10 Dec 2026: an item can be added before it has a price; it is saved at 0.00 and priced later. */
+    public function test_the_selling_price_can_wait(): void
+    {
+        $input = $this->oil();
+        unset($input['selling_price']);
+        $p = $this->req('POST', '/api/v1/products', $input)->assertCreated()->assertJsonPath('data.selling_price', '0.00')->json('data');
+        $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Ghee', 'selling_price' => null]))->assertCreated()->assertJsonPath('data.selling_price', '0.00');
+        $this->req('POST', '/api/v1/products', $this->oil(['name' => 'Salt', 'selling_price' => '']))->assertCreated()->assertJsonPath('data.selling_price', '0.00');
+        $this->assertProblem($this->req('POST', '/api/v1/products', $this->oil(['name' => 'Sugar', 'selling_price' => '-1'])), 422, 'validation_failed');
+
+        $this->req('PATCH', "/api/v1/products/{$p['id']}", ['selling_price' => '920.00'], ['If-Match' => 'W/"1"'])->assertOk()->assertJsonPath('data.selling_price', '920.00');
+        $this->req('PATCH', "/api/v1/products/{$p['id']}", ['selling_price' => null], ['If-Match' => 'W/"2"'])->assertOk()->assertJsonPath('data.selling_price', '0.00');
     }
 
     public function test_permissions_isolation_and_idempotency(): void
