@@ -4,6 +4,7 @@ namespace Tests\Feature\Inventory;
 
 use App\Models\Company;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -143,6 +144,17 @@ class ProductSkuBarcodeTest extends TestCase
             $this->assertProblem($this->req('GET', "/api/v1/products/{$id}/labels/pdf{$query}"), 422, 'validation_failed');
         }
         $this->assertProblem($this->req('GET', '/api/v1/products/999999/labels/pdf'), 404, 'not_found');
+
+        // An item not priced yet prints no price (not "Tk 0.00"); the label service decides, whatever show_price says.
+        $free = $this->req('POST', '/api/v1/products', $this->item(['selling_price' => null]))->assertCreated()->json('data.id');
+        $seen = 'not rendered';
+        View::composer('pdf.product-labels', function ($v) use (&$seen) {
+            $seen = $v->getData()['label']['price'];
+        });
+        $this->req('GET', "/api/v1/products/{$free}/labels/pdf?show_price=true")->assertOk();
+        $this->assertNull($seen);
+        $this->req('GET', "/api/v1/products/{$id}/labels/pdf?show_price=true")->assertOk();
+        $this->assertSame('Tk 15,000.00 / pcs', $seen);
     }
 
     public function test_search_finds_code_and_barcode_and_lists_an_exact_scan_first(): void

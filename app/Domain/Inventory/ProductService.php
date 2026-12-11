@@ -48,6 +48,7 @@ final class ProductService
             }
             $product = new Product(['is_active' => true]);
             $product->fill(collect($data)->except(['warehouses', 'units'])->all());
+            $product->selling_price = $data['selling_price'] ?? '0.00'; // not priced yet: set it later (owner, 10 Dec 2026)
             $product->track_stock = $data['item_type'] === 'product';
             $product->code = $data['code'] ?? $this->nextCode($data['category_id'] ?? null);
             $product->save();
@@ -84,6 +85,9 @@ final class ProductService
             $this->checkRules($type, $data + ['income_ledger_id' => $product->income_ledger_id]);
             $old = $this->audited($product);
             $oldUnits = $this->unitList($product);
+            if (array_key_exists('selling_price', $data) && $data['selling_price'] === null) {
+                $data['selling_price'] = '0.00'; // emptied on edit: back to not priced
+            }
             $product->fill(collect($data)->except(['warehouses', 'units'])->all());
             $product->track_stock = $type === 'product';
             $product->save();

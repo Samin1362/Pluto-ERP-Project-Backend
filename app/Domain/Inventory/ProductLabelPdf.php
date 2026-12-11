@@ -26,6 +26,8 @@ final class ProductLabelPdf
     public function render(Product $product, int $copies, string $layout, bool $showPrice): string
     {
         $product->loadMissing('unit');
+        // An item not priced yet (0.00) gets no price on its label rather than "Tk 0.00".
+        $showPrice = $showPrice && Money::of((string) $product->selling_price)->isPositive();
         $label = [
             'name' => $product->name,
             'code' => $product->code,

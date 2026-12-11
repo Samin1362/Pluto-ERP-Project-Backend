@@ -3626,7 +3626,7 @@ Standard columns are listed in each table: `id` (PK), `company_id` (tenant), `lo
 | `unit_id` | BIGINT UNSIGNED | no | — | FK → `units.id` | ON DELETE RESTRICT / ON UPDATE RESTRICT |  |
 | `barcode` | VARCHAR(40) | yes | NULL | — | — |  |
 | `last_purchase_cost` | DECIMAL(18,4) | yes | NULL | — | — | Informational; valuation uses stock_balances |
-| `selling_price` | DECIMAL(18,2) | no | — | — | — |  |
+| `selling_price` | DECIMAL(18,2) | no | 0.00 | — | — | 0.00 = not priced yet (set later) |
 | `wholesale_price` | DECIMAL(18,2) | yes | NULL | — | — |  |
 | `tax_rule_id` | BIGINT UNSIGNED | yes | NULL | FK → `tax_rules.id` | ON DELETE SET NULL / ON UPDATE RESTRICT |  |
 | `income_ledger_id` | BIGINT UNSIGNED | no | — | FK → `ledgers.id` | ON DELETE RESTRICT / ON UPDATE RESTRICT | Sales income ledger for this item |

@@ -22,7 +22,7 @@ use OpenSpout\Reader\XLSX\Reader as XlsxReader;
  * POST /products/import (D1 Import; C-05; 06 §11.2; BR-026, BR-028, BR-036; backlog P11.1-BE-05).
  *
  * Reads a CSV or XLSX laid out like the import template (header row; columns below, in any order) and checks every
- * row: required name, unit and selling price; references by name or code (category, unit, stock group, tax rule,
+ * row: required name and unit (an empty selling price saves 0.00, priced later); references by name or code (category, unit, stock group, tax rule,
  * preferred supplier, warehouse) must exist and be active; codes and barcodes unique in the file and the company. A dry
  * run only reports. A real run creates nothing unless every row is valid, then creates all products in one
  * transaction (codes from the category's series when blank). A row with opening stock receives it into the warehouse
@@ -124,7 +124,7 @@ final class ProductImportService
                 }
             }
         }
-        $missing = array_diff(['name', 'unit', 'selling_price'], array_keys($map));
+        $missing = array_diff(['name', 'unit'], array_keys($map)); // the selling price may wait (0.00), as on the form
         if ($missing) {
             throw new ApiProblem('validation_failed', 'The file does not follow the import template.',
                 errors: ['file' => ['Missing column(s): '.implode(', ', $missing).'. Use the import template; its first row names the columns.']]);
@@ -187,9 +187,6 @@ final class ProductImportService
                 $err($col, "\"{$v}\" is not a valid number here");
             }
         }
-        if ($r['selling_price'] === '') {
-            $err('selling_price', 'Enter the selling price');
-        }
         if ($r['unit'] === '') {
             $err('unit', 'Enter the unit');
         }
@@ -222,7 +219,7 @@ final class ProductImportService
 
         $input = array_filter([
             'item_type' => $type, 'name' => $r['name'], 'code' => $code ?: null, 'category_id' => $category, 'unit_id' => $unit, 'barcode' => $barcode ?: null,
-            'selling_price' => $r['selling_price'], 'wholesale_price' => $r['wholesale_price'] ?: null, 'last_purchase_cost' => $r['purchase_cost'] ?: null,
+            'selling_price' => $r['selling_price'] ?: null, 'wholesale_price' => $r['wholesale_price'] ?: null, 'last_purchase_cost' => $r['purchase_cost'] ?: null,
             'tax_rule_id' => $tax, 'income_ledger_id' => $income, 'stock_group_id' => $group, 'preferred_supplier_id' => $supplier,
         ], fn ($v) => $v !== null);
         if ($warehouse && $type === 'product' && (($r['reorder_level'] ?? '') !== '' || ($r['reorder_qty'] ?? '') !== '')) {

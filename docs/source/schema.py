@@ -394,7 +394,7 @@ add(
       [enum("item_type", ["product", "service"]), c("code", V(30)), c("name", V(190)),
        fk("category_id", "product_categories", null=True, on_delete="SET NULL"), fk("stock_group_id", "stock_groups", null=True, on_delete="SET NULL"),
        fk("unit_id", "units"), c("barcode", V(40), null=True), c("last_purchase_cost", COST, null=True, note="Informational; valuation uses stock_balances"),
-       c("selling_price", MONEY), c("wholesale_price", MONEY, null=True), fk("tax_rule_id", "tax_rules", null=True, on_delete="SET NULL"),
+       c("selling_price", MONEY, default="0.00", note="0.00 = not priced yet (set later)"), c("wholesale_price", MONEY, null=True), fk("tax_rule_id", "tax_rules", null=True, on_delete="SET NULL"),
        fk("income_ledger_id", "ledgers", note="Sales income ledger for this item"),
        fk("expense_ledger_id", "ledgers", null=True, note="Services/non-stock purchases"),
        c("track_stock", BOOL, default="1", note="Always 0 for services"), fk("preferred_supplier_id", "parties", null=True, on_delete="SET NULL"),

@@ -2195,7 +2195,7 @@ export interface ProductImport {
   file: string
 }
 
-/** Create or edit a product or service. `code` is the item's SKU, the value of its Code 128 barcode: left empty on create it is numbered from the category's series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code. */
+/** Create or edit a product or service. `code` is the item's SKU, the value of its Code 128 barcode: left empty on create it is numbered from the category's series (parent and sub-category prefixes, e.g. ELE-MOB-00001); once the item exists it never changes, so a PATCH may only send the same code. `selling_price` may be left out on create: the item is saved at 0.00 and priced later (PATCH). */
 export interface ProductInput {
   item_type: 'product' | 'service'
   name: string
@@ -2204,7 +2204,7 @@ export interface ProductInput {
   unit_id: number
   barcode?: string | null
   last_purchase_cost?: Decimal | null
-  selling_price: Decimal
+  selling_price?: Decimal | null
   wholesale_price?: Decimal | null
   tax_rule_id?: number | null
   income_ledger_id: number

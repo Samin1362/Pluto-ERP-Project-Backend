@@ -882,7 +882,7 @@ Each entry follows the 13 points of the brief: (1) purpose · (2) components and
    | Unit | select | req |  |
    | Barcode | text | opt | manufacturer barcode; unique (products) |
    | Purchase cost | money | opt | products; >= 0 |
-   | Selling price | money | req | >= 0 |
+   | Selling price | money | opt | >= 0; empty = 0.00, set it later |
    | Wholesale price | money | opt | >= 0 |
    | Tax rule | select | opt | from K6 |
    | Income account | select | req | income ledger |
@@ -893,7 +893,7 @@ Each entry follows the 13 points of the brief: (1) purpose · (2) components and
    | Per warehouse: opening qty, reorder at, reorder qty | number | opt | >= 0; opening qty only on create |
 5. **Actions → API** ([full map](05-API-Specification.md#actions-d2)): Cancel → ui:discard changes (L13 unsaved-changes dialog when dirty)<br>Save and add another → POST /products → ui:reset the form<br>Save item → POST /products → nav:D4<br>Add unit inline (NEW) → POST /units
 6. **Tables:** —
-7. **Validation and rules:** Name and selling price required<br>Code and barcode unique in company<br>Opening quantity requires a cost (posts opening stock, BR-028)<br>BR-028: Opening balances (parties, ledgers, banks, stock) are posted as opening_balance entries dated the FY start against the opening balance adjustment ledger, and are locked after the first document.<br>BR-052: Users without inventory.view_costs never receive cost, value or margin fields from the API.
+7. **Validation and rules:** Name required<br>Code and barcode unique in company<br>Opening quantity requires a cost (posts opening stock, BR-028)<br>BR-028: Opening balances (parties, ledgers, banks, stock) are posted as opening_balance entries dated the FY start against the opening balance adjustment ledger, and are locked after the first document.<br>BR-052: Users without inventory.view_costs never receive cost, value or margin fields from the API.
 8. **Roles allowed:** `inventory.create` → Owner, Store keeper. Actions additionally check their own permission (see endpoints).
 9. **APIs:** [`GET /tax-rules`](05-API-Specification.md#gettaxrules), [`POST /products`](05-API-Specification.md#postproducts), [`GET /products/code-preview`](05-API-Specification.md#getproductscodepreview), [`GET /product-categories`](05-API-Specification.md#getproductcategories), [`GET /stock-groups`](05-API-Specification.md#getstockgroups), [`GET /units`](05-API-Specification.md#getunits), [`POST /units`](05-API-Specification.md#postunits), [`GET /ledgers`](05-API-Specification.md#getledgers)
 10. **Entities:** `account_groups`, `audit_logs`, `journal_entries`, `journal_lines`, `ledgers`, `product_categories`, `product_units`, `product_warehouse_settings`, `products`, `stock_balances`, `stock_groups`, `stock_movements`, `tax_rules`, `units`

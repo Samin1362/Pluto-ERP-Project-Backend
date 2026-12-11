@@ -53,6 +53,15 @@ class ProductImportTest extends TestCase
         ."Teer soybean oil 5L jar,product,jar,950,845.00,Bengal Edible Oils,WH-TEJ,18,845,10,24\n"
         ."Home delivery,service,pcs,150,,,,,,,\n";
 
+    /** Owner, 10 Dec 2026: the selling price may wait, in the file as on the form (empty cell or no column → 0.00). */
+    public function test_rows_without_a_selling_price_import_at_zero(): void
+    {
+        $r = $this->upload('products.csv', "Name,Type,Unit,Selling price\nTeer soybean oil 5L jar,product,jar,\nGhee 1kg,product,jar,450\n", false)->assertOk()->assertJsonPath('data.errors', []);
+        $this->assertSame(['0.00', '450.00'], array_map(fn ($id) => (string) Product::findOrFail($id)->selling_price, $r->json('data.created_ids')));
+        $r = $this->upload('products.csv', "Name,Type,Unit\nMustard oil 1L,product,jar\n", false)->assertOk()->assertJsonPath('data.errors', []);
+        $this->assertSame('0.00', (string) Product::findOrFail($r->json('data.created_ids.0'))->selling_price);
+    }
+
     public function test_a_dry_run_checks_every_row_and_creates_nothing(): void
     {
         $csv = self::GOOD."Bad price,product,jar,abc,,,,,,,\n,product,bucket,10,,,,,,,\nSpare,product,jar,10,,,WH-TEJ,5,,,\n";

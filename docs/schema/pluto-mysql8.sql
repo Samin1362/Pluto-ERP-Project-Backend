@@ -1316,7 +1316,7 @@ CREATE TABLE `products` (
   `unit_id` bigint unsigned NOT NULL,
   `barcode` varchar(40) NULL,
   `last_purchase_cost` decimal(18,4) NULL COMMENT 'Informational; valuation uses stock_balances',
-  `selling_price` decimal(18,2) NOT NULL,
+  `selling_price` decimal(18,2) NOT NULL DEFAULT 0.00 COMMENT '0.00 = not priced yet (set later)',
   `wholesale_price` decimal(18,2) NULL,
   `tax_rule_id` bigint unsigned NULL,
   `income_ledger_id` bigint unsigned NOT NULL COMMENT 'Sales income ledger for this item',
